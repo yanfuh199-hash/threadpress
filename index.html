@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ThreadPress — Export ChatGPT, Claude &amp; Gemini Chats to Markdown, PDF &amp; Word</title>
+  <meta name="description" content="100% local Chrome extension to export ChatGPT, Claude, and Gemini conversations into clean Markdown, print-ready PDF, and Word documents." />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --border: #24324d;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent2: #06b6d4;
+      --success: #10b981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 20% 0%, rgba(99,102,241,0.16), transparent 45%),
+                  radial-gradient(circle at 80% 10%, rgba(6,182,212,0.12), transparent 40%),
+                  var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 22px 0;
+      border-bottom: 1px solid rgba(36, 50, 77, 0.7);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+    }
+    .logo {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      color: #fff;
+    }
+    .nav-links { display: flex; gap: 24px; font-size: 14px; color: var(--muted); }
+    .nav-links a:hover { color: var(--text); }
+    .hero {
+      text-align: center;
+      padding: 84px 0 64px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(99, 102, 241, 0.14);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      color: #c7d2fe;
+      margin-bottom: 22px;
+    }
+    h1 {
+      font-size: clamp(34px, 5vw, 54px);
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      max-width: 820px;
+      margin: 0 auto 20px;
+    }
+    .gradient-text {
+      background: linear-gradient(90deg, #a5b4fc, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p {
+      max-width: 620px;
+      margin: 0 auto 34px;
+      font-size: 17px;
+      color: var(--muted);
+    }
+    .cta-row {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .btn {
+      padding: 13px 24px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .btn:hover { transform: translateY(-1px); border-color: #475569; }
+    .btn.primary {
+      background: linear-gradient(135deg, var(--accent), #4f46e5);
+      border-color: transparent;
+      box-shadow: 0 10px 30px rgba(99, 102, 241, 0.3);
+    }
+    .platforms {
+      margin-top: 30px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .section { padding: 56px 0; }
+    .section-title {
+      text-align: center;
+      font-size: 28px;
+      margin-bottom: 12px;
+      letter-spacing: -0.02em;
+    }
+    .section-sub {
+      text-align: center;
+      color: var(--muted);
+      margin-bottom: 36px;
+      font-size: 15px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+    }
+    .card h3 { font-size: 17px; margin-bottom: 8px; }
+    .card p { font-size: 14px; color: var(--muted); }
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 24px;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .price-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .price-card.featured {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(99, 102, 241, 0.4), 0 18px 40px rgba(15, 23, 42, 0.5);
+    }
+    .price-amount { font-size: 38px; font-weight: 800; margin: 12px 0 4px; }
+    .price-note { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+    .feature-list { list-style: none; margin-bottom: 24px; }
+    .feature-list li {
+      font-size: 14px;
+      color: #cbd5e1;
+      margin-bottom: 10px;
+      padding-left: 20px;
+      position: relative;
+    }
+    .feature-list li::before {
+      content: "✓";
+      color: var(--success);
+      font-weight: 800;
+      position: absolute;
+      left: 0;
+    }
+    .faq { max-width: 740px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0 42px;
+      margin-top: 40px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav>
+      <a href="./" class="brand">
+        <div class="logo">T</div>
+        <span>ThreadPress</span>
+      </a>
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#faq">FAQ</a>
+        <a href="./privacy.html">Privacy</a>
+      </div>
+    </nav>
+
+    <section class="hero">
+      <div class="pill">100% Local &amp; Private · Zero Servers · Chrome MV3</div>
+      <h1>Export AI Chats into <span class="gradient-text">Clean Documents</span> in One Click</h1>
+      <p>
+        Turn messy ChatGPT, Claude, and Gemini threads into publication-ready
+        <strong>Markdown</strong>, <strong>PDF</strong>, and <strong>Word (.doc)</strong> files—preserving code blocks, tables, headings, and citations.
+      </p>
+      <div class="cta-row">
+        <!-- Replace # with your live Chrome Web Store URL -->
+        <a href="#pricing" class="btn primary">Add to Chrome — Free</a>
+        <!-- Replace #pricing with your live Lemon Squeezy / Gumroad checkout URL -->
+        <a href="#pricing" class="btn">Buy Lifetime Pro ($12.99)</a>
+      </div>
+      <div class="platforms">Works on chatgpt.com · claude.ai · gemini.google.com</div>
+    </section>
+
+    <section id="features" class="section">
+      <h2 class="section-title">Built for Writers, Developers &amp; Researchers</h2>
+      <p class="section-sub">Stop copy-pasting broken tables and missing code fences.</p>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Obsidian &amp; Notion Markdown</h3>
+          <p>Clean `.md` files with fenced code blocks (including language tags), Markdown tables, blockquotes, and nested lists.</p>
+        </div>
+        <div class="card">
+          <h3>Print-Ready PDF Layout</h3>
+          <p>Dedicated typography view with clear User / Assistant turn cards, dark code blocks, and smart page-break handling.</p>
+        </div>
+        <div class="card">
+          <h3>Word (.doc) Ready to Share</h3>
+          <p>Export formatted Word documents with real tables and monospace code blocks that open cleanly in Microsoft Word &amp; Google Docs.</p>
+        </div>
+        <div class="card">
+          <h3>3 Platforms, 1 Extension</h3>
+          <p>Automatically detects ChatGPT, Claude, and Gemini conversations with zero manual selection or setup.</p>
+        </div>
+        <div class="card">
+          <h3>100% Local Processing</h3>
+          <p>All extraction, sanitization, and file generation run inside your browser. Your conversations never touch any external server.</p>
+        </div>
+        <div class="card">
+          <h3>One-Time Pro License</h3>
+          <p>No recurring SaaS subscription. Pay once for unlimited exports forever with an instant license key.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing" class="section">
+      <h2 class="section-title">Simple, Honest Pricing</h2>
+      <p class="section-sub">Start free every month. Upgrade once when you need unlimited exports.</p>
+      <div class="pricing-grid">
+        <div class="price-card">
+          <div>
+            <h3>Free</h3>
+            <div class="price-amount">$0</div>
+            <div class="price-note">No account required</div>
+            <ul class="feature-list">
+              <li>5 exports every month</li>
+              <li>Markdown (.md), PDF &amp; Word (.doc)</li>
+              <li>ChatGPT, Claude &amp; Gemini support</li>
+              <li>100% local &amp; private</li>
+            </ul>
+          </div>
+          <a href="#" class="btn" style="text-align:center;">Install from Chrome Web Store</a>
+        </div>
+
+        <div class="price-card featured">
+          <div>
+            <h3>ThreadPress Pro</h3>
+            <div class="price-amount">$12.99</div>
+            <div class="price-note">One-time payment · Lifetime license</div>
+            <ul class="feature-list">
+              <li>Unlimited exports forever</li>
+              <li>All formats: Markdown, PDF &amp; Word</li>
+              <li>Instant license key activation</li>
+              <li>All future platform selector updates</li>
+            </ul>
+          </div>
+          <!-- Replace href with your Gumroad / Lemon Squeezy checkout URL -->
+          <a href="#" class="btn primary" style="text-align:center;">Get Lifetime Pro ($12.99)</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="section">
+      <h2 class="section-title">Frequently Asked Questions</h2>
+      <div class="faq">
+        <div class="card">
+          <h3>Does ThreadPress upload or read my chats on a server?</h3>
+          <p>Never. ThreadPress runs 100% client-side in your browser. It only inspects the active ChatGPT, Claude, or Gemini tab when you click the extension icon.</p>
+        </div>
+        <div class="card">
+          <h3>How do I activate ThreadPress Pro?</h3>
+          <p>After purchasing, you receive a license key in the format <code>TP-PRO-XXXX-XXXX-XXXX</code>. Open the ThreadPress popup, click <strong>Unlock Pro</strong>, paste your key, and click <strong>Activate</strong>.</p>
+        </div>
+        <div class="card">
+          <h3>Can I use my Pro license on my laptop and desktop?</h3>
+          <p>Yes! Your personal lifetime license key works across your own Chrome profiles and personal computers.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div>© 2026 ThreadPress. All rights reserved.</div>
+      <div style="display:flex; gap:18px;">
+        <a href="./privacy.html">Privacy Policy</a>
+        <a href="https://github.com/yanfuh199-hash/threadpress/issues" target="_blank" rel="noopener noreferrer">Support</a>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>
